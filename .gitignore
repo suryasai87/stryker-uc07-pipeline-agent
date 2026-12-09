@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+frontend/node_modules/
+frontend/dist/
+.databricks/
+.stage/
+*.pyc
+.DS_Store
+docs/screenshots/*.tmp
+.local_server.pid

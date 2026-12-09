@@ -1,0 +1,1 @@
+import{n as e}from"./react-CvxXRXaf.js";import{t}from"./EmptyState-C0p13pLd.js";import{u as n}from"./flow-nu9fBJ9s.js";var r=n();function i(){return(0,r.jsx)(t,{title:`Page not found`,message:`This page does not exist.`,action:(0,r.jsx)(e,{to:`/how-it-works`,className:`text-primary underline`,children:`Go to How It Works`})})}export{i as default};

@@ -1,0 +1,110 @@
+{
+ "base": "https://stryker-uc07-pipeline-agent-7474646946702553.aws.databricksapps.com",
+ "results": [
+  {
+   "page": "how-it-works",
+   "path": "/how-it-works",
+   "ok": true,
+   "error": null,
+   "source": "lakebase",
+   "seconds": 5.0
+  },
+  {
+   "page": "agent-console",
+   "path": "/agent",
+   "ok": true,
+   "error": null,
+   "source": "lakebase",
+   "seconds": 5.9
+  },
+  {
+   "page": "legacy-logic",
+   "path": "/legacy/ART-INFA-002",
+   "ok": true,
+   "error": null,
+   "source": "warehouse",
+   "seconds": 5.7
+  },
+  {
+   "page": "lineage",
+   "path": "/lineage",
+   "ok": true,
+   "error": null,
+   "source": "warehouse",
+   "seconds": 5.1
+  },
+  {
+   "page": "key-validation",
+   "path": "/keys?table=gold_inventory_daily",
+   "ok": true,
+   "error": null,
+   "source": "warehouse",
+   "seconds": 6.3
+  },
+  {
+   "page": "impact-analysis",
+   "path": "/impact",
+   "ok": true,
+   "error": null,
+   "source": "warehouse",
+   "seconds": 4.2
+  },
+  {
+   "page": "validation-runs",
+   "path": "/validation?mapping=TM-O2C-02",
+   "ok": true,
+   "error": null,
+   "source": "lakebase",
+   "seconds": 4.0
+  },
+  {
+   "page": "tickets",
+   "path": "/tickets",
+   "ok": true,
+   "error": null,
+   "source": "lakebase",
+   "seconds": 4.0
+  },
+  {
+   "page": "data-model",
+   "path": "/data-model",
+   "ok": true,
+   "error": null,
+   "source": "warehouse",
+   "seconds": 4.0
+  },
+  {
+   "page": "admin",
+   "path": "/admin",
+   "ok": true,
+   "error": null,
+   "source": "lakebase",
+   "seconds": 3.7
+  },
+  {
+   "page": "agent-run",
+   "path": "/agent/919e8cda-3298-4a3d-bb62-415c6292e35e",
+   "ok": true,
+   "error": null,
+   "source": "lakebase",
+   "seconds": 4.0
+  },
+  {
+   "page": "ticket-detail",
+   "path": "/tickets/DT-1001",
+   "ok": true,
+   "error": null,
+   "source": "lakebase",
+   "seconds": 4.0
+  },
+  {
+   "page": "er-levels",
+   "ok": true
+  },
+  {
+   "page": "logic-diff",
+   "ok": true
+  }
+ ],
+ "console_errors": []
+}

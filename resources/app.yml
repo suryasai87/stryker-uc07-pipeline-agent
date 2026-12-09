@@ -1,0 +1,80 @@
+# Databricks App: FastAPI + React monolith (app/app.py serves /api/* and the built UI in app/static).
+# App resources (granted to the app service principal on deploy):
+#   sql-warehouse   CAN_USE                  -> UC07_WAREHOUSE_ID
+#   postgres        CAN_CONNECT_AND_CREATE   (the SP creates and owns Postgres schema ${var.schema} on first start)
+#   llm / small-llm CAN_QUERY                (agent tool-calling loop, artifact explanations)
+#   lineage-job     CAN_MANAGE_RUN           (Admin page triggers the lineage snapshot)
+#   confirm-key     READ                     -> UC07_CONFIRM_KEY (HMAC key of the one-use ticket confirmations); the scope
+#                   ${var.app_name} and key are created by scripts/deploy.sh BEFORE bundle deploy.
+resources:
+  apps:
+    uc07_app:
+      name: ${var.app_name}
+      description: "Stryker UC07: AI agent that analyses migrated pipelines, finds discrepancies and explains the impact of changes (synthetic estate)"
+      source_code_path: ../app
+      config:
+        command: ["python", "app.py"]
+        env:
+          - name: UC07_APP_NAME
+            value: ${var.app_name}
+          - name: UC07_CATALOG
+            value: ${var.catalog}
+          - name: UC07_SCHEMA
+            value: ${var.schema}
+          - name: UC07_PG_SCHEMA
+            value: ${var.schema}
+          - name: UC07_WAREHOUSE_ID
+            value_from: sql-warehouse
+          - name: UC07_LAKEBASE_PROJECT
+            value: ${var.lakebase_project}
+          - name: UC07_LAKEBASE_BRANCH
+            value: production
+          - name: UC07_LAKEBASE_ENDPOINT
+            value: primary
+          - name: UC07_LAKEBASE_DATABASE
+            value: databricks_postgres
+          - name: UC07_LLM_ENDPOINT
+            value: ${var.llm_endpoint}
+          - name: UC07_SMALL_LLM_ENDPOINT
+            value: ${var.small_llm_endpoint}
+          - name: UC07_BOOTSTRAP_ADMINS
+            value: "${workspace.current_user.userName},${var.bootstrap_admins}"
+          - name: UC07_LINEAGE_JOB_ID
+            value: ${resources.jobs.lineage_sync.id}
+          - name: UC07_CONFIRM_KEY
+            value_from: confirm-key
+          - name: UC07_ALLOW_MUTATIONS
+            value: "true"
+      resources:
+        - name: sql-warehouse
+          description: Estate reads, key profiling and validation SQL (read-only)
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: postgres
+          description: Lakebase production branch of the shared stryker-demo project (app schema)
+          postgres:
+            branch: projects/${var.lakebase_project}/branches/production
+            database: projects/${var.lakebase_project}/branches/production/databases/databricks-postgres
+            permission: CAN_CONNECT_AND_CREATE
+        - name: llm
+          description: Agent model (tool calling)
+          serving_endpoint:
+            name: ${var.llm_endpoint}
+            permission: CAN_QUERY
+        - name: small-llm
+          description: Cheaper model (reserved for side tasks)
+          serving_endpoint:
+            name: ${var.small_llm_endpoint}
+            permission: CAN_QUERY
+        - name: lineage-job
+          description: Lineage snapshot job, triggered from the Admin page
+          job:
+            id: ${resources.jobs.lineage_sync.id}
+            permission: CAN_MANAGE_RUN
+        - name: confirm-key
+          description: HMAC key for one-use ticket confirmation tokens
+          secret:
+            scope: ${var.app_name}
+            key: confirm-key
+            permission: READ

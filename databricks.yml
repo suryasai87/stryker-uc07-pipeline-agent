@@ -1,0 +1,50 @@
+# =============================================================================
+# stryker-uc07-pipeline-agent: Declarative Automation Bundle
+#   app   ${var.app_name}                    FastAPI + React monolith (resources/app.yml)
+#   jobs  ${var.app_name}-lineage-sync       snapshot of system lineage for the schema (app-triggerable)
+#         ${var.app_name}-estate-build       rebuilds the synthetic estate (UC tables + volumes) then syncs lineage
+# The Lakebase project (stryker-demo) is SHARED and pre-existing: it is referenced by path, never managed here.
+#   scripts/deploy.sh [--code-only]
+# =============================================================================
+bundle:
+  name: stryker_uc07_pipeline_agent
+
+include:
+  - resources/*.yml
+
+sync:
+  exclude:
+    - frontend/node_modules/**
+    - .venv/**
+    - docs/screenshots/**
+    - "**/__pycache__/**"
+    - "**/.pytest_cache/**"
+    - .stage/**
+
+variables:
+  app_name:
+    description: Databricks App name (prefixes jobs and the secret scope)
+    default: stryker-uc07-pipeline-agent
+  catalog:
+    default: serverless_stable_bico5u_catalog
+  schema:
+    description: UC schema of the estate and Postgres schema of the app state
+    default: stryker_uc07_pipeline_agent
+  warehouse_id:
+    default: caa78c73ee203340
+  lakebase_project:
+    default: stryker-demo
+  llm_endpoint:
+    default: databricks-claude-sonnet-5
+  small_llm_endpoint:
+    default: databricks-claude-haiku-5-5
+  bootstrap_admins:
+    description: OPTIONAL extra bootstrap admins (comma-separated); the deployer is always one
+    default: ""
+
+targets:
+  dev:
+    default: true
+    workspace:
+      profile: fevm-serverless-stable-bico5u
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}

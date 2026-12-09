@@ -1,0 +1,2800 @@
+{
+ "catalog": "serverless_stable_bico5u_catalog",
+ "schemas": [
+  {
+   "name": "bronze",
+   "layer": "bronze",
+   "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent",
+   "comment": "SAP ECC extracts as landed by the CDC ingest (system of record stays in SAP).",
+   "tables": [
+    {
+     "table": "bronze.bronze_fx_rates",
+     "name": "bronze_fx_rates",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.bronze_fx_rates",
+     "layer": "bronze",
+     "comment": "Exchange rates to USD (SAP TCURR equivalent): rate_type M = daily average on valid_date, EOM = month-end closing rate.",
+     "row_count": 54,
+     "columns": [
+      {
+       "name": "from_currency",
+       "type": "string",
+       "comment": "Source currency"
+      },
+      {
+       "name": "to_currency",
+       "type": "string",
+       "comment": "Target currency (USD)"
+      },
+      {
+       "name": "rate_type",
+       "type": "string",
+       "comment": "M daily average (legacy KURST M), EOM month-end closing rate"
+      },
+      {
+       "name": "valid_date",
+       "type": "date",
+       "comment": "Date the rate applies to"
+      },
+      {
+       "name": "rate",
+       "type": "decimal(18,6)",
+       "comment": "Units of USD per one unit of from_currency"
+      }
+     ],
+     "primary_key": [
+      "from_currency",
+      "to_currency",
+      "rate_type",
+      "valid_date"
+     ],
+     "primary_key_source": "declared"
+    },
+    {
+     "table": "bronze.bronze_sap_bseg",
+     "name": "bronze_sap_bseg",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.bronze_sap_bseg",
+     "layer": "bronze",
+     "comment": "SAP ECC accounting document lines (BKPF header fields joined onto BSEG) for fiscal period 11/2026.",
+     "row_count": 66,
+     "columns": [
+      {
+       "name": "bukrs",
+       "type": "string",
+       "comment": "Company code (1000 US, 2000 IE, 3000 DE, 4000 CH)"
+      },
+      {
+       "name": "belnr",
+       "type": "string",
+       "comment": "Accounting document number"
+      },
+      {
+       "name": "gjahr",
+       "type": "int",
+       "comment": "Fiscal year"
+      },
+      {
+       "name": "buzei",
+       "type": "string",
+       "comment": "Line item within the document"
+      },
+      {
+       "name": "budat",
+       "type": "date",
+       "comment": "Posting date"
+      },
+      {
+       "name": "monat",
+       "type": "int",
+       "comment": "Fiscal period"
+      },
+      {
+       "name": "hkont",
+       "type": "string",
+       "comment": "G/L account (120000 AR, 140000 inventory, 400000/400100 revenue, 410000 returns, 500000 COGS)"
+      },
+      {
+       "name": "shkzg",
+       "type": "string",
+       "comment": "Debit/credit indicator: S debit, H credit"
+      },
+      {
+       "name": "dmbtr",
+       "type": "decimal(18,2)",
+       "comment": "Amount in local (company code) currency, unsigned"
+      },
+      {
+       "name": "waers_lc",
+       "type": "string",
+       "comment": "Local currency of the company code"
+      },
+      {
+       "name": "kunnr",
+       "type": "string",
+       "comment": "Customer on AR / revenue lines; null otherwise"
+      }
+     ],
+     "primary_key": [
+      "bukrs",
+      "belnr",
+      "gjahr",
+      "buzei"
+     ],
+     "primary_key_source": "declared"
+    },
+    {
+     "table": "bronze.bronze_sap_kna1",
+     "name": "bronze_sap_kna1",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.bronze_sap_kna1",
+     "layer": "bronze",
+     "comment": "SAP ECC KNA1 customer master as landed by the SAP CDC ingest (one row per change; _op I/U). Source system of record: SAP ECC, referenced, never edited here.",
+     "row_count": 28,
+     "columns": [
+      {
+       "name": "kunnr",
+       "type": "string",
+       "comment": "SAP customer number (10 digits, zero padded)"
+      },
+      {
+       "name": "name1",
+       "type": "string",
+       "comment": "Customer name as typed in SAP (mixed case)"
+      },
+      {
+       "name": "land1",
+       "type": "string",
+       "comment": "ISO country code"
+      },
+      {
+       "name": "regio",
+       "type": "string",
+       "comment": "Region / state code; null for countries without regions"
+      },
+      {
+       "name": "ktokd",
+       "type": "string",
+       "comment": "Account group: ZHOS hospital, ZIDN IDN/GPO, ZDIS distributor, ZASC ambulatory surgery center"
+      },
+      {
+       "name": "vkorg",
+       "type": "string",
+       "comment": "Sales organisation"
+      },
+      {
+       "name": "erdat",
+       "type": "date",
+       "comment": "Record creation date in SAP"
+      },
+      {
+       "name": "loevm",
+       "type": "string",
+       "comment": "Central deletion flag (X = marked for deletion)"
+      },
+      {
+       "name": "_op",
+       "type": "string",
+       "comment": "CDC operation: I insert, U update"
+      },
+      {
+       "name": "_ingest_ts",
+       "type": "timestamp",
+       "comment": "When the CDC row landed in bronze"
+      }
+     ],
+     "primary_key": [
+      "kunnr",
+      "_ingest_ts"
+     ],
+     "primary_key_source": "declared"
+    },
+    {
+     "table": "bronze.bronze_sap_mara",
+     "name": "bronze_sap_mara",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.bronze_sap_mara",
+     "layer": "bronze",
+     "comment": "SAP ECC MARA material master (finished goods FERT, trading goods HAWA, raw ROH, semi-finished HALB).",
+     "row_count": 15,
+     "columns": [
+      {
+       "name": "matnr",
+       "type": "string",
+       "comment": "Material number"
+      },
+      {
+       "name": "maktx",
+       "type": "string",
+       "comment": "Material description"
+      },
+      {
+       "name": "mtart",
+       "type": "string",
+       "comment": "Material type: FERT finished, HAWA trading good, ROH raw, HALB semi-finished"
+      },
+      {
+       "name": "prdha_text",
+       "type": "string",
+       "comment": "Product family (product hierarchy text)"
+      },
+      {
+       "name": "meins",
+       "type": "string",
+       "comment": "Base unit of measure"
+      },
+      {
+       "name": "ersda",
+       "type": "date",
+       "comment": "Created on"
+      }
+     ],
+     "primary_key": [
+      "matnr"
+     ],
+     "primary_key_source": "declared"
+    },
+    {
+     "table": "bronze.bronze_sap_mchb",
+     "name": "bronze_sap_mchb",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.bronze_sap_mchb",
+     "layer": "bronze",
+     "comment": "SAP ECC MCHB batch stock per plant / storage location / batch, daily snapshot extract.",
+     "row_count": 36,
+     "columns": [
+      {
+       "name": "werks",
+       "type": "string",
+       "comment": "Plant"
+      },
+      {
+       "name": "matnr",
+       "type": "string",
+       "comment": "Material number"
+      },
+      {
+       "name": "lgort",
+       "type": "string",
+       "comment": "Storage location (0001 main, 0002 consignment, 9000 scrap)"
+      },
+      {
+       "name": "charg",
+       "type": "string",
+       "comment": "Batch number"
+      },
+      {
+       "name": "clabs",
+       "type": "decimal(13,3)",
+       "comment": "Unrestricted-use stock; can be null after a reversed goods movement"
+      },
+      {
+       "name": "cspem",
+       "type": "decimal(13,3)",
+       "comment": "Blocked stock; null when never blocked"
+      },
+      {
+       "name": "cinsm",
+       "type": "decimal(13,3)",
+       "comment": "Stock in quality inspection"
+      },
+      {
+       "name": "snapshot_date",
+       "type": "date",
+       "comment": "Business date of the stock snapshot"
+      },
+      {
+       "name": "_ingest_ts",
+       "type": "timestamp",
+       "comment": "When the extract landed in bronze"
+      }
+     ],
+     "primary_key": [
+      "werks",
+      "matnr",
+      "lgort",
+      "charg",
+      "snapshot_date"
+     ],
+     "primary_key_source": "declared"
+    },
+    {
+     "table": "bronze.bronze_sap_vbak",
+     "name": "bronze_sap_vbak",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.bronze_sap_vbak",
+     "layer": "bronze",
+     "comment": "SAP ECC VBAK sales document headers (orders and returns) landed by the SAP CDC ingest.",
+     "row_count": 30,
+     "columns": [
+      {
+       "name": "vbeln",
+       "type": "string",
+       "comment": "Sales document number"
+      },
+      {
+       "name": "auart",
+       "type": "string",
+       "comment": "Sales document type: ZOR standard order, ZRE return"
+      },
+      {
+       "name": "erdat",
+       "type": "date",
+       "comment": "Order creation date"
+      },
+      {
+       "name": "kunnr",
+       "type": "string",
+       "comment": "Sold-to customer number"
+      },
+      {
+       "name": "vkorg",
+       "type": "string",
+       "comment": "Sales organisation"
+      },
+      {
+       "name": "waerk",
+       "type": "string",
+       "comment": "Document currency"
+      },
+      {
+       "name": "abstk",
+       "type": "string",
+       "comment": "Overall rejection status: A not rejected, B partly, C fully rejected (cancelled)"
+      },
+      {
+       "name": "_ingest_ts",
+       "type": "timestamp",
+       "comment": "When the CDC row landed in bronze"
+      }
+     ],
+     "primary_key": [
+      "vbeln"
+     ],
+     "primary_key_source": "declared"
+    },
+    {
+     "table": "bronze.bronze_sap_vbap",
+     "name": "bronze_sap_vbap",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.bronze_sap_vbap",
+     "layer": "bronze",
+     "comment": "SAP ECC VBAP sales document items landed by the SAP CDC ingest (updates arrive as new rows).",
+     "row_count": 62,
+     "columns": [
+      {
+       "name": "vbeln",
+       "type": "string",
+       "comment": "Sales document number"
+      },
+      {
+       "name": "posnr",
+       "type": "string",
+       "comment": "Item number (000010, 000020, ...)"
+      },
+      {
+       "name": "matnr",
+       "type": "string",
+       "comment": "Material number (Stryker-style catalogue number)"
+      },
+      {
+       "name": "kwmeng",
+       "type": "decimal(13,3)",
+       "comment": "Order quantity in sales units"
+      },
+      {
+       "name": "netwr",
+       "type": "decimal(18,2)",
+       "comment": "Net value of the item in document currency"
+      },
+      {
+       "name": "werks",
+       "type": "string",
+       "comment": "Delivering plant"
+      },
+      {
+       "name": "abgru",
+       "type": "string",
+       "comment": "Reason for rejection (Z1 customer cancelled the line); null when open"
+      },
+      {
+       "name": "_op",
+       "type": "string",
+       "comment": "CDC operation: I insert, U update"
+      },
+      {
+       "name": "_ingest_ts",
+       "type": "timestamp",
+       "comment": "When the CDC row landed in bronze"
+      }
+     ],
+     "primary_key": [
+      "vbeln",
+      "posnr",
+      "_ingest_ts"
+     ],
+     "primary_key_source": "declared"
+    }
+   ]
+  },
+  {
+   "name": "silver",
+   "layer": "silver",
+   "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent",
+   "comment": "Conformed tables produced by the migrated Databricks SQL.",
+   "tables": [
+    {
+     "table": "silver.silver_batch_stock",
+     "name": "silver_batch_stock",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.silver_batch_stock",
+     "layer": "silver",
+     "comment": "Batch stock per plant / storage location with the material type (migrated from JNR_STOCK_MATERIAL).",
+     "row_count": null,
+     "columns": [
+      {
+       "name": "plant_code",
+       "type": "string",
+       "comment": "Plant"
+      },
+      {
+       "name": "material_number",
+       "type": "string",
+       "comment": "Material number"
+      },
+      {
+       "name": "storage_location",
+       "type": "string",
+       "comment": "Storage location"
+      },
+      {
+       "name": "batch_number",
+       "type": "string",
+       "comment": "Batch"
+      },
+      {
+       "name": "unrestricted_qty",
+       "type": "decimal(13,3)",
+       "comment": "Unrestricted-use stock"
+      },
+      {
+       "name": "blocked_qty",
+       "type": "decimal(13,3)",
+       "comment": "Blocked stock"
+      },
+      {
+       "name": "qi_qty",
+       "type": "decimal(13,3)",
+       "comment": "Quality-inspection stock"
+      },
+      {
+       "name": "material_type",
+       "type": "string",
+       "comment": "SAP material type"
+      },
+      {
+       "name": "snapshot_date",
+       "type": "date",
+       "comment": "Snapshot business date"
+      }
+     ],
+     "primary_key": [
+      "snapshot_date",
+      "plant_code",
+      "material_number",
+      "storage_location",
+      "batch_number"
+     ],
+     "primary_key_source": "declared"
+    },
+    {
+     "table": "silver.silver_customer",
+     "name": "silver_customer",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.silver_customer",
+     "layer": "silver",
+     "comment": "Cleansed SAP customer master, one row per CDC change (migrated from the cleanse step of m_O2C_W_CUSTOMER_D).",
+     "row_count": null,
+     "columns": [
+      {
+       "name": "customer_number",
+       "type": "string",
+       "comment": "Customer number, trimmed (natural key)"
+      },
+      {
+       "name": "customer_name",
+       "type": "string",
+       "comment": "Customer name in initial caps"
+      },
+      {
+       "name": "country_code",
+       "type": "string",
+       "comment": "ISO country code, upper case"
+      },
+      {
+       "name": "region_code",
+       "type": "string",
+       "comment": "Region / state, NA when missing"
+      },
+      {
+       "name": "account_group",
+       "type": "string",
+       "comment": "SAP account group"
+      },
+      {
+       "name": "sales_org",
+       "type": "string",
+       "comment": "Sales organisation"
+      },
+      {
+       "name": "valid_from",
+       "type": "timestamp",
+       "comment": "When this version of the customer landed (CDC ingest time)"
+      }
+     ],
+     "primary_key": [
+      "customer_number"
+     ],
+     "primary_key_source": "declared"
+    },
+    {
+     "table": "silver.silver_gl_line",
+     "name": "silver_gl_line",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.silver_gl_line",
+     "layer": "silver",
+     "comment": "Signed accounting lines in local currency (migrated from EXP_SIGNED_AMOUNTS of m_FGL_W_GL_BALANCE_F).",
+     "row_count": null,
+     "columns": [
+      {
+       "name": "company_code",
+       "type": "string",
+       "comment": "Company code"
+      },
+      {
+       "name": "document_number",
+       "type": "string",
+       "comment": "Accounting document"
+      },
+      {
+       "name": "fiscal_year",
+       "type": "int",
+       "comment": "Fiscal year"
+      },
+      {
+       "name": "line_item",
+       "type": "string",
+       "comment": "Line item"
+      },
+      {
+       "name": "posting_date",
+       "type": "date",
+       "comment": "Posting date"
+      },
+      {
+       "name": "fiscal_period",
+       "type": "int",
+       "comment": "Fiscal period"
+      },
+      {
+       "name": "gl_account",
+       "type": "string",
+       "comment": "G/L account"
+      },
+      {
+       "name": "dc_indicator",
+       "type": "string",
+       "comment": "S debit, H credit"
+      },
+      {
+       "name": "amount_lc",
+       "type": "decimal(18,2)",
+       "comment": "Signed amount in local currency"
+      },
+      {
+       "name": "local_currency",
+       "type": "string",
+       "comment": "Local currency"
+      },
+      {
+       "name": "customer_number",
+       "type": "string",
+       "comment": "Customer on AR / revenue lines"
+      }
+     ],
+     "primary_key": [
+      "company_code",
+      "document_number",
+      "fiscal_year",
+      "line_item"
+     ],
+     "primary_key_source": "declared"
+    },
+    {
+     "table": "silver.silver_sales_order_line",
+     "name": "silver_sales_order_line",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.silver_sales_order_line",
+     "layer": "silver",
+     "comment": "Sales order items joined to their header (migrated from SQ_VBAK_VBAP of m_O2C_W_SALES_ORDER_F).",
+     "row_count": null,
+     "columns": [
+      {
+       "name": "order_number",
+       "type": "string",
+       "comment": "Sales document number"
+      },
+      {
+       "name": "line_number",
+       "type": "string",
+       "comment": "Item number"
+      },
+      {
+       "name": "order_type",
+       "type": "string",
+       "comment": "ZOR order, ZRE return"
+      },
+      {
+       "name": "order_date",
+       "type": "date",
+       "comment": "Order creation date"
+      },
+      {
+       "name": "customer_number",
+       "type": "string",
+       "comment": "Sold-to customer number, trimmed"
+      },
+      {
+       "name": "material_number",
+       "type": "string",
+       "comment": "Material number"
+      },
+      {
+       "name": "plant_code",
+       "type": "string",
+       "comment": "Delivering plant"
+      },
+      {
+       "name": "quantity",
+       "type": "decimal(13,3)",
+       "comment": "Order quantity (unsigned)"
+      },
+      {
+       "name": "net_value",
+       "type": "decimal(18,2)",
+       "comment": "Net value in document currency (unsigned)"
+      },
+      {
+       "name": "currency_code",
+       "type": "string",
+       "comment": "Document currency"
+      },
+      {
+       "name": "rejection_status",
+       "type": "string",
+       "comment": "Header rejection status (C = cancelled)"
+      },
+      {
+       "name": "rejection_reason",
+       "type": "string",
+       "comment": "Item rejection reason"
+      },
+      {
+       "name": "ingested_at",
+       "type": "timestamp",
+       "comment": "CDC ingest time of the item version"
+      }
+     ],
+     "primary_key": [
+      "order_number",
+      "line_number"
+     ],
+     "primary_key_source": "declared"
+    }
+   ]
+  },
+  {
+   "name": "gold",
+   "layer": "gold",
+   "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent",
+   "comment": "Migrated targets that replace the Oracle DW tables; consumed by notebooks, dashboards and reports.",
+   "tables": [
+    {
+     "table": "gold.gold_customer_dim",
+     "name": "gold_customer_dim",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.gold_customer_dim",
+     "layer": "gold",
+     "comment": "Conformed customer dimension (replaces Oracle W_CUSTOMER_D). Consumed by Customer 360, bookings and backlog.",
+     "row_count": null,
+     "columns": [
+      {
+       "name": "customer_key",
+       "type": "int",
+       "comment": "Surrogate key (row number)"
+      },
+      {
+       "name": "customer_number",
+       "type": "string",
+       "comment": "Customer number (natural key)"
+      },
+      {
+       "name": "customer_name",
+       "type": "string",
+       "comment": "Customer name"
+      },
+      {
+       "name": "country_code",
+       "type": "string",
+       "comment": "Country"
+      },
+      {
+       "name": "region_code",
+       "type": "string",
+       "comment": "Region / state"
+      },
+      {
+       "name": "account_group",
+       "type": "string",
+       "comment": "Account group"
+      },
+      {
+       "name": "sales_org",
+       "type": "string",
+       "comment": "Sales organisation"
+      },
+      {
+       "name": "valid_from",
+       "type": "timestamp",
+       "comment": "Version timestamp"
+      }
+     ],
+     "primary_key": [
+      "customer_number"
+     ],
+     "primary_key_source": "declared"
+    },
+    {
+     "table": "gold.gold_gl_balance",
+     "name": "gold_gl_balance",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.gold_gl_balance",
+     "layer": "gold",
+     "comment": "Monthly GL balance per company code and account in local currency and USD (replaces Oracle W_GL_BALANCE_F). Feeds the P&L and the tie-out.",
+     "row_count": null,
+     "columns": [
+      {
+       "name": "company_code",
+       "type": "string",
+       "comment": "Company code"
+      },
+      {
+       "name": "fiscal_year",
+       "type": "int",
+       "comment": "Fiscal year"
+      },
+      {
+       "name": "fiscal_period",
+       "type": "int",
+       "comment": "Fiscal period"
+      },
+      {
+       "name": "gl_account",
+       "type": "string",
+       "comment": "G/L account"
+      },
+      {
+       "name": "balance_lc",
+       "type": "decimal(29,2)",
+       "comment": "Signed balance in local currency"
+      },
+      {
+       "name": "balance_usd",
+       "type": "decimal(33,2)",
+       "comment": "Signed balance in USD"
+      },
+      {
+       "name": "line_count",
+       "type": "bigint",
+       "comment": "Number of posted lines"
+      }
+     ],
+     "primary_key": [
+      "company_code",
+      "fiscal_year",
+      "fiscal_period",
+      "gl_account"
+     ],
+     "primary_key_source": "declared"
+    },
+    {
+     "table": "gold.gold_inventory_daily",
+     "name": "gold_inventory_daily",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.gold_inventory_daily",
+     "layer": "gold",
+     "comment": "Daily on-hand per plant / material / storage location (replaces Oracle W_INVENTORY_DAILY_F). Feeds Inventory Health and days of supply.",
+     "row_count": null,
+     "columns": [
+      {
+       "name": "snapshot_date",
+       "type": "date",
+       "comment": "Snapshot business date"
+      },
+      {
+       "name": "plant_code",
+       "type": "string",
+       "comment": "Plant"
+      },
+      {
+       "name": "material_number",
+       "type": "string",
+       "comment": "Material number"
+      },
+      {
+       "name": "storage_location",
+       "type": "string",
+       "comment": "Storage location"
+      },
+      {
+       "name": "unrestricted_qty",
+       "type": "decimal(13,3)",
+       "comment": "Unrestricted stock"
+      },
+      {
+       "name": "blocked_qty",
+       "type": "decimal(13,3)",
+       "comment": "Blocked stock"
+      },
+      {
+       "name": "qi_qty",
+       "type": "decimal(13,3)",
+       "comment": "Quality-inspection stock"
+      },
+      {
+       "name": "nettable_qty",
+       "type": "decimal(14,3)",
+       "comment": "Nettable stock for MRP (unrestricted + quality inspection)"
+      }
+     ],
+     "primary_key": [
+      "snapshot_date",
+      "plant_code",
+      "material_number",
+      "storage_location"
+     ],
+     "primary_key_source": "declared"
+    },
+    {
+     "table": "gold.gold_sales_order_fact",
+     "name": "gold_sales_order_fact",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.gold_sales_order_fact",
+     "layer": "gold",
+     "comment": "Sales order line fact in document currency and USD (replaces Oracle W_SALES_ORDER_F). Feeds bookings, backlog and the AR-to-GL tie-out.",
+     "row_count": null,
+     "columns": [
+      {
+       "name": "order_line_key",
+       "type": "int",
+       "comment": "Surrogate key (row number)"
+      },
+      {
+       "name": "order_number",
+       "type": "string",
+       "comment": "Sales document number"
+      },
+      {
+       "name": "line_number",
+       "type": "string",
+       "comment": "Item number"
+      },
+      {
+       "name": "order_date",
+       "type": "date",
+       "comment": "Order date"
+      },
+      {
+       "name": "customer_key",
+       "type": "int",
+       "comment": "Customer surrogate key from gold_customer_dim"
+      },
+      {
+       "name": "customer_number",
+       "type": "string",
+       "comment": "Customer number"
+      },
+      {
+       "name": "material_number",
+       "type": "string",
+       "comment": "Material number"
+      },
+      {
+       "name": "plant_code",
+       "type": "string",
+       "comment": "Delivering plant"
+      },
+      {
+       "name": "quantity",
+       "type": "decimal(13,3)",
+       "comment": "Quantity, negative for returns"
+      },
+      {
+       "name": "net_value_doc",
+       "type": "decimal(18,2)",
+       "comment": "Net value in document currency, negative for returns"
+      },
+      {
+       "name": "currency_code",
+       "type": "string",
+       "comment": "Document currency"
+      },
+      {
+       "name": "net_value_usd",
+       "type": "decimal(32,2)",
+       "comment": "Net value in USD at the order-date daily rate"
+      },
+      {
+       "name": "order_type",
+       "type": "string",
+       "comment": "ZOR order, ZRE return"
+      },
+      {
+       "name": "is_return",
+       "type": "string",
+       "comment": "Y for returns"
+      }
+     ],
+     "primary_key": [
+      "order_number",
+      "line_number"
+     ],
+     "primary_key_source": "declared"
+    }
+   ]
+  },
+  {
+   "name": "legacy",
+   "layer": "legacy",
+   "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent",
+   "comment": "Read-only snapshot export of the legacy Oracle DW targets, taken for parallel-run validation.",
+   "tables": [
+    {
+     "table": "legacy.legacy_w_customer_d",
+     "name": "legacy_w_customer_d",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.legacy_w_customer_d",
+     "layer": "legacy",
+     "comment": "Legacy W_CUSTOMER_D produced by m_O2C_W_CUSTOMER_D. Snapshot export of the legacy Oracle DW target (FIN/O2C/INV_DW) taken for parallel-run validation; read-only.",
+     "row_count": 25,
+     "columns": [
+      {
+       "name": "CUSTOMER_WID",
+       "type": "bigint",
+       "comment": "Surrogate key from SEQ_CUSTOMER_WID; -1 = unspecified member"
+      },
+      {
+       "name": "CUSTOMER_NUM",
+       "type": "string",
+       "comment": "Customer number (natural key)"
+      },
+      {
+       "name": "CUSTOMER_NAME",
+       "type": "string",
+       "comment": "INITCAP(NAME1)"
+      },
+      {
+       "name": "COUNTRY_CODE",
+       "type": "string",
+       "comment": "UPPER(LAND1)"
+      },
+      {
+       "name": "REGION_CODE",
+       "type": "string",
+       "comment": "Region, NA when missing"
+      },
+      {
+       "name": "ACCOUNT_GROUP",
+       "type": "string",
+       "comment": "SAP account group"
+      },
+      {
+       "name": "SALES_ORG",
+       "type": "string",
+       "comment": "Sales organisation"
+      }
+     ],
+     "primary_key": [
+      "CUSTOMER_WID"
+     ],
+     "primary_key_source": "declared"
+    },
+    {
+     "table": "legacy.legacy_w_gl_balance_f",
+     "name": "legacy_w_gl_balance_f",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.legacy_w_gl_balance_f",
+     "layer": "legacy",
+     "comment": "Legacy W_GL_BALANCE_F produced by m_FGL_W_GL_BALANCE_F. Snapshot export of the legacy Oracle DW target (FIN/O2C/INV_DW) taken for parallel-run validation; read-only.",
+     "row_count": 24,
+     "columns": [
+      {
+       "name": "COMPANY_CODE",
+       "type": "string",
+       "comment": "Company code"
+      },
+      {
+       "name": "FISCAL_YEAR",
+       "type": "int",
+       "comment": "Fiscal year"
+      },
+      {
+       "name": "FISCAL_PERIOD",
+       "type": "int",
+       "comment": "Fiscal period"
+      },
+      {
+       "name": "GL_ACCOUNT",
+       "type": "string",
+       "comment": "G/L account"
+      },
+      {
+       "name": "BAL_AMT_LC",
+       "type": "decimal(18,2)",
+       "comment": "Signed balance in local currency"
+      },
+      {
+       "name": "BAL_AMT_USD",
+       "type": "decimal(18,2)",
+       "comment": "Signed balance in USD (per-line daily rate on posting date)"
+      },
+      {
+       "name": "LINE_CNT",
+       "type": "bigint",
+       "comment": "Number of posted lines"
+      }
+     ],
+     "primary_key": [
+      "COMPANY_CODE",
+      "FISCAL_YEAR",
+      "FISCAL_PERIOD",
+      "GL_ACCOUNT"
+     ],
+     "primary_key_source": "declared"
+    },
+    {
+     "table": "legacy.legacy_w_inventory_daily_f",
+     "name": "legacy_w_inventory_daily_f",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.legacy_w_inventory_daily_f",
+     "layer": "legacy",
+     "comment": "Legacy W_INVENTORY_DAILY_F produced by m_INV_W_INVENTORY_DAILY_F. Snapshot export of the legacy Oracle DW target (FIN/O2C/INV_DW) taken for parallel-run validation; read-only.",
+     "row_count": 18,
+     "columns": [
+      {
+       "name": "SNAPSHOT_DT",
+       "type": "date",
+       "comment": "Snapshot business date ($$SNAPSHOT_DT)"
+      },
+      {
+       "name": "PLANT_CODE",
+       "type": "string",
+       "comment": "Plant"
+      },
+      {
+       "name": "MATERIAL_NUM",
+       "type": "string",
+       "comment": "Material number"
+      },
+      {
+       "name": "SLOC_CODE",
+       "type": "string",
+       "comment": "Storage location"
+      },
+      {
+       "name": "UNRESTR_QTY",
+       "type": "decimal(13,3)",
+       "comment": "SUM of unrestricted stock, nulls as 0"
+      },
+      {
+       "name": "BLOCKED_QTY",
+       "type": "decimal(13,3)",
+       "comment": "SUM of blocked stock, nulls as 0"
+      },
+      {
+       "name": "QI_QTY",
+       "type": "decimal(13,3)",
+       "comment": "SUM of quality-inspection stock, nulls as 0"
+      },
+      {
+       "name": "NETTABLE_QTY",
+       "type": "decimal(13,3)",
+       "comment": "Unrestricted + quality inspection"
+      }
+     ],
+     "primary_key": [
+      "SNAPSHOT_DT",
+      "PLANT_CODE",
+      "MATERIAL_NUM",
+      "SLOC_CODE"
+     ],
+     "primary_key_source": "declared"
+    },
+    {
+     "table": "legacy.legacy_w_sales_order_err",
+     "name": "legacy_w_sales_order_err",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.legacy_w_sales_order_err",
+     "layer": "legacy",
+     "comment": "Legacy W_SALES_ORDER_ERR: order items the router rejected. Snapshot export of the legacy Oracle DW target (FIN/O2C/INV_DW) taken for parallel-run validation; read-only.",
+     "row_count": 1,
+     "columns": [
+      {
+       "name": "ORDER_NUM",
+       "type": "string",
+       "comment": "Sales document number"
+      },
+      {
+       "name": "LINE_NUM",
+       "type": "string",
+       "comment": "Item number"
+      },
+      {
+       "name": "ORDER_DT",
+       "type": "date",
+       "comment": "Order date"
+      },
+      {
+       "name": "CUSTOMER_NUM",
+       "type": "string",
+       "comment": "Customer number"
+      },
+      {
+       "name": "ERROR_CODE",
+       "type": "string",
+       "comment": "Router error group"
+      },
+      {
+       "name": "ERROR_TEXT",
+       "type": "string",
+       "comment": "Why the row was rejected"
+      }
+     ],
+     "primary_key": [
+      "ORDER_NUM",
+      "LINE_NUM"
+     ],
+     "primary_key_source": "declared"
+    },
+    {
+     "table": "legacy.legacy_w_sales_order_f",
+     "name": "legacy_w_sales_order_f",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.legacy_w_sales_order_f",
+     "layer": "legacy",
+     "comment": "Legacy W_SALES_ORDER_F produced by m_O2C_W_SALES_ORDER_F. Snapshot export of the legacy Oracle DW target (FIN/O2C/INV_DW) taken for parallel-run validation; read-only.",
+     "row_count": 48,
+     "columns": [
+      {
+       "name": "ORDER_LINE_WID",
+       "type": "bigint",
+       "comment": "Surrogate key from SEQ_ORDER_LINE_WID"
+      },
+      {
+       "name": "ORDER_NUM",
+       "type": "string",
+       "comment": "Sales document number"
+      },
+      {
+       "name": "LINE_NUM",
+       "type": "string",
+       "comment": "Item number"
+      },
+      {
+       "name": "ORDER_DT",
+       "type": "date",
+       "comment": "Order date"
+      },
+      {
+       "name": "CUSTOMER_WID",
+       "type": "bigint",
+       "comment": "Customer surrogate key; -1 when the customer lookup finds no match"
+      },
+      {
+       "name": "CUSTOMER_NUM",
+       "type": "string",
+       "comment": "Customer number"
+      },
+      {
+       "name": "MATERIAL_NUM",
+       "type": "string",
+       "comment": "Material number"
+      },
+      {
+       "name": "PLANT_CODE",
+       "type": "string",
+       "comment": "Delivering plant"
+      },
+      {
+       "name": "ORDER_QTY",
+       "type": "decimal(13,3)",
+       "comment": "Quantity, negative for returns"
+      },
+      {
+       "name": "NET_AMT_DOC",
+       "type": "decimal(18,2)",
+       "comment": "Net amount in document currency, negative for returns"
+      },
+      {
+       "name": "DOC_CURR_CODE",
+       "type": "string",
+       "comment": "Document currency"
+      },
+      {
+       "name": "NET_AMT_USD",
+       "type": "decimal(18,2)",
+       "comment": "Net amount in USD at the order-date daily rate"
+      },
+      {
+       "name": "ORDER_TYPE",
+       "type": "string",
+       "comment": "ZOR order, ZRE return"
+      },
+      {
+       "name": "RETURN_FLG",
+       "type": "string",
+       "comment": "Y for returns"
+      }
+     ],
+     "primary_key": [
+      "ORDER_LINE_WID"
+     ],
+     "primary_key_source": "declared"
+    }
+   ]
+  },
+  {
+   "name": "catalog",
+   "layer": "catalog",
+   "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent",
+   "comment": "Estate catalog: projects, artifacts, registered consumers and legacy-to-migrated mappings.",
+   "tables": [
+    {
+     "table": "catalog.catalog_artifacts",
+     "name": "catalog_artifacts",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.catalog_artifacts",
+     "layer": "catalog",
+     "comment": "Estate catalog: legacy artifacts (Informatica XML, SQL, scripts) and migrated Databricks code in the UC volumes.",
+     "row_count": 11,
+     "columns": [
+      {
+       "name": "artifact_id",
+       "type": "string",
+       "comment": "Artifact id"
+      },
+      {
+       "name": "project_id",
+       "type": "string",
+       "comment": "Project code"
+      },
+      {
+       "name": "artifact_type",
+       "type": "string",
+       "comment": "informatica_xml | sql_script | shell_script | python_script | databricks_sql"
+      },
+      {
+       "name": "volume_path",
+       "type": "string",
+       "comment": "Path in the UC volume"
+      },
+      {
+       "name": "file_name",
+       "type": "string",
+       "comment": "File name"
+      },
+      {
+       "name": "legacy_object",
+       "type": "string",
+       "comment": "Workflow / procedure / pipeline the file defines"
+      },
+      {
+       "name": "description",
+       "type": "string",
+       "comment": "What the artifact does"
+      }
+     ],
+     "primary_key": [
+      "artifact_id"
+     ],
+     "primary_key_source": "declared"
+    },
+    {
+     "table": "catalog.catalog_asset_dependencies",
+     "name": "catalog_asset_dependencies",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.catalog_asset_dependencies",
+     "layer": "catalog",
+     "comment": "Estate catalog: which tables / columns each asset reads or writes (reads_asset = consumes another asset's output).",
+     "row_count": 52,
+     "columns": [
+      {
+       "name": "asset_id",
+       "type": "string",
+       "comment": "Asset id"
+      },
+      {
+       "name": "direction",
+       "type": "string",
+       "comment": "reads | writes | reads_asset"
+      },
+      {
+       "name": "object_name",
+       "type": "string",
+       "comment": "Table name in this schema, or the upstream asset id for reads_asset"
+      },
+      {
+       "name": "column_name",
+       "type": "string",
+       "comment": "Column read; null = whole table"
+      }
+     ],
+     "primary_key": [
+      "asset_id",
+      "direction",
+      "object_name",
+      "column_name"
+     ],
+     "primary_key_source": "declared"
+    },
+    {
+     "table": "catalog.catalog_assets",
+     "name": "catalog_assets",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.catalog_assets",
+     "layer": "catalog",
+     "comment": "Estate catalog: registered pipelines, jobs, notebooks, dashboards, reports and Genie spaces (the consumers impact analysis walks).",
+     "row_count": 16,
+     "columns": [
+      {
+       "name": "asset_id",
+       "type": "string",
+       "comment": "Asset id"
+      },
+      {
+       "name": "asset_type",
+       "type": "string",
+       "comment": "job | pipeline | notebook | dashboard | report | genie_space"
+      },
+      {
+       "name": "asset_name",
+       "type": "string",
+       "comment": "Name"
+      },
+      {
+       "name": "project_id",
+       "type": "string",
+       "comment": "Owning project"
+      },
+      {
+       "name": "owner_team",
+       "type": "string",
+       "comment": "Owning team"
+      },
+      {
+       "name": "criticality",
+       "type": "string",
+       "comment": "TIER_1 (business critical) .. TIER_3"
+      },
+      {
+       "name": "description",
+       "type": "string",
+       "comment": "What it does"
+      },
+      {
+       "name": "legacy_equivalent",
+       "type": "string",
+       "comment": "Legacy object it replaced"
+      }
+     ],
+     "primary_key": [
+      "asset_id"
+     ],
+     "primary_key_source": "declared"
+    },
+    {
+     "table": "catalog.catalog_column_mapping",
+     "name": "catalog_column_mapping",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.catalog_column_mapping",
+     "layer": "catalog",
+     "comment": "Estate catalog: legacy column to migrated column with the legacy rule and how validation compares them.",
+     "row_count": 35,
+     "columns": [
+      {
+       "name": "mapping_id",
+       "type": "string",
+       "comment": "Table mapping id"
+      },
+      {
+       "name": "legacy_column",
+       "type": "string",
+       "comment": "Legacy column"
+      },
+      {
+       "name": "uc_column",
+       "type": "string",
+       "comment": "Migrated column"
+      },
+      {
+       "name": "legacy_rule",
+       "type": "string",
+       "comment": "Legacy transformation rule"
+      },
+      {
+       "name": "compare_mode",
+       "type": "string",
+       "comment": "key | exact | numeric | exact_surrogate | ignore"
+      },
+      {
+       "name": "tolerance",
+       "type": "double",
+       "comment": "Absolute tolerance for numeric compares"
+      }
+     ],
+     "primary_key": [
+      "mapping_id",
+      "legacy_column"
+     ],
+     "primary_key_source": "declared"
+    },
+    {
+     "table": "catalog.catalog_projects",
+     "name": "catalog_projects",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.catalog_projects",
+     "layer": "catalog",
+     "comment": "Estate catalog: migration projects in scope for the pipeline agent.",
+     "row_count": 3,
+     "columns": [
+      {
+       "name": "project_id",
+       "type": "string",
+       "comment": "Project code"
+      },
+      {
+       "name": "project_name",
+       "type": "string",
+       "comment": "Project name"
+      },
+      {
+       "name": "legacy_platform",
+       "type": "string",
+       "comment": "Platform migrated from"
+      },
+      {
+       "name": "legacy_folder",
+       "type": "string",
+       "comment": "Informatica repository folder"
+      },
+      {
+       "name": "owner_team",
+       "type": "string",
+       "comment": "Owning data engineering team"
+      },
+      {
+       "name": "status",
+       "type": "string",
+       "comment": "Migration status"
+      },
+      {
+       "name": "go_live_date",
+       "type": "date",
+       "comment": "Planned cut-over date"
+      },
+      {
+       "name": "description",
+       "type": "string",
+       "comment": "Scope"
+      }
+     ],
+     "primary_key": [
+      "project_id"
+     ],
+     "primary_key_source": "declared"
+    },
+    {
+     "table": "catalog.catalog_table_mapping",
+     "name": "catalog_table_mapping",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.catalog_table_mapping",
+     "layer": "catalog",
+     "comment": "Estate catalog: legacy target table to migrated Unity Catalog table, with natural key and expected grain.",
+     "row_count": 4,
+     "columns": [
+      {
+       "name": "mapping_id",
+       "type": "string",
+       "comment": "Mapping id"
+      },
+      {
+       "name": "project_id",
+       "type": "string",
+       "comment": "Project code"
+      },
+      {
+       "name": "legacy_table",
+       "type": "string",
+       "comment": "Legacy snapshot table"
+      },
+      {
+       "name": "uc_table",
+       "type": "string",
+       "comment": "Migrated table"
+      },
+      {
+       "name": "legacy_mapping",
+       "type": "string",
+       "comment": "Informatica mapping that loaded the legacy table"
+      },
+      {
+       "name": "migrated_by",
+       "type": "string",
+       "comment": "Asset id of the Databricks pipeline"
+      },
+      {
+       "name": "natural_key",
+       "type": "string",
+       "comment": "Comma-separated natural key columns of the migrated table"
+      },
+      {
+       "name": "grain",
+       "type": "string",
+       "comment": "Comma-separated grain columns (one row per ...)"
+      },
+      {
+       "name": "legacy_artifact_id",
+       "type": "string",
+       "comment": "Artifact holding the legacy mapping"
+      }
+     ],
+     "primary_key": [
+      "mapping_id"
+     ],
+     "primary_key_source": "declared"
+    }
+   ]
+  },
+  {
+   "name": "lineage",
+   "layer": "lineage",
+   "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent",
+   "comment": "Snapshot of Unity Catalog system lineage for this schema (lineage-sync job).",
+   "tables": [
+    {
+     "table": "lineage.uc_column_lineage",
+     "name": "uc_column_lineage",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.uc_column_lineage",
+     "layer": "lineage",
+     "comment": "Snapshot of system.access.column_lineage for this schema (written by the lineage-sync job, deduplicated, latest event per edge).",
+     "row_count": null,
+     "columns": [
+      {
+       "name": "source_table",
+       "type": "string",
+       "comment": "Upstream table (short name in this schema, or a fully qualified name outside it)"
+      },
+      {
+       "name": "source_column",
+       "type": "string",
+       "comment": "Upstream column (null on table-level rows)"
+      },
+      {
+       "name": "target_table",
+       "type": "string",
+       "comment": "Downstream table"
+      },
+      {
+       "name": "target_column",
+       "type": "string",
+       "comment": "Downstream column (null on table-level rows)"
+      },
+      {
+       "name": "entity_type",
+       "type": "string",
+       "comment": "Unity Catalog entity that produced the edge (e.g. DBSQL_QUERY)"
+      },
+      {
+       "name": "event_time",
+       "type": "timestamp",
+       "comment": "Latest lineage event for the edge"
+      }
+     ],
+     "primary_key": [],
+     "primary_key_source": null
+    },
+    {
+     "table": "lineage.uc_table_lineage",
+     "name": "uc_table_lineage",
+     "full_name": "serverless_stable_bico5u_catalog.stryker_uc07_pipeline_agent.uc_table_lineage",
+     "layer": "lineage",
+     "comment": "Snapshot of system.access.table_lineage for this schema (written by the lineage-sync job, deduplicated, latest event per edge).",
+     "row_count": null,
+     "columns": [
+      {
+       "name": "source_table",
+       "type": "string",
+       "comment": "Upstream table (short name in this schema, or a fully qualified name outside it)"
+      },
+      {
+       "name": "source_column",
+       "type": "string",
+       "comment": "Upstream column (null on table-level rows)"
+      },
+      {
+       "name": "target_table",
+       "type": "string",
+       "comment": "Downstream table"
+      },
+      {
+       "name": "target_column",
+       "type": "string",
+       "comment": "Downstream column (null on table-level rows)"
+      },
+      {
+       "name": "entity_type",
+       "type": "string",
+       "comment": "Unity Catalog entity that produced the edge (e.g. DBSQL_QUERY)"
+      },
+      {
+       "name": "event_time",
+       "type": "timestamp",
+       "comment": "Latest lineage event for the edge"
+      }
+     ],
+     "primary_key": [],
+     "primary_key_source": null
+    }
+   ]
+  }
+ ],
+ "lakebase": {
+  "schema": "stryker_uc07_pipeline_agent",
+  "tier": "production branch",
+  "tables": [
+   {
+    "name": "agent_runs",
+    "columns": [
+     {
+      "name": "run_id",
+      "type": "uuid",
+      "nullable": false
+     },
+     {
+      "name": "actor",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "view_role",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "prompt",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "body_hash",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "capability",
+      "type": "text",
+      "nullable": true
+     },
+     {
+      "name": "status",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false
+     },
+     {
+      "name": "started_at",
+      "type": "timestamp with time zone",
+      "nullable": true
+     },
+     {
+      "name": "finished_at",
+      "type": "timestamp with time zone",
+      "nullable": true
+     },
+     {
+      "name": "heartbeat_at",
+      "type": "timestamp with time zone",
+      "nullable": true
+     },
+     {
+      "name": "worker_id",
+      "type": "text",
+      "nullable": true
+     },
+     {
+      "name": "attempts",
+      "type": "integer",
+      "nullable": false
+     },
+     {
+      "name": "cancel_requested",
+      "type": "boolean",
+      "nullable": false
+     },
+     {
+      "name": "model",
+      "type": "text",
+      "nullable": true
+     },
+     {
+      "name": "tool_calls",
+      "type": "integer",
+      "nullable": false
+     },
+     {
+      "name": "llm_turns",
+      "type": "integer",
+      "nullable": false
+     },
+     {
+      "name": "repair_used",
+      "type": "boolean",
+      "nullable": false
+     },
+     {
+      "name": "grounded",
+      "type": "boolean",
+      "nullable": true
+     },
+     {
+      "name": "answer",
+      "type": "jsonb",
+      "nullable": true
+     },
+     {
+      "name": "error",
+      "type": "text",
+      "nullable": true
+     },
+     {
+      "name": "steps",
+      "type": "jsonb",
+      "nullable": false
+     },
+     {
+      "name": "step_count",
+      "type": "integer",
+      "nullable": false
+     },
+     {
+      "name": "grounded_ids",
+      "type": "jsonb",
+      "nullable": false
+     },
+     {
+      "name": "usage",
+      "type": "jsonb",
+      "nullable": false
+     }
+    ],
+    "primary_key": [
+     "run_id"
+    ],
+    "comment": "Durable agent runs: prompt, status, heartbeat, the append-only step trace (JSONB) and the grounded answer.",
+    "row_count": 3
+   },
+   {
+    "name": "artifact_explanations",
+    "columns": [
+     {
+      "name": "artifact_id",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "sha256",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "model",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "explanation",
+      "type": "jsonb",
+      "nullable": false
+     },
+     {
+      "name": "created_by",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false
+     }
+    ],
+    "primary_key": [
+     "artifact_id",
+     "sha256"
+    ],
+    "comment": "Cached LLM explanations of legacy artifacts per content hash.",
+    "row_count": 0
+   },
+   {
+    "name": "outbox",
+    "columns": [
+     {
+      "name": "message_id",
+      "type": "bigint",
+      "nullable": false
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false
+     },
+     {
+      "name": "channel",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "recipient",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "subject",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "body",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "payload",
+      "type": "jsonb",
+      "nullable": false
+     },
+     {
+      "name": "rule",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "ticket_id",
+      "type": "text",
+      "nullable": true
+     },
+     {
+      "name": "dedupe_key",
+      "type": "text",
+      "nullable": true
+     },
+     {
+      "name": "status",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "sent_at",
+      "type": "timestamp with time zone",
+      "nullable": true
+     },
+     {
+      "name": "error",
+      "type": "text",
+      "nullable": true
+     }
+    ],
+    "primary_key": [
+     "message_id"
+    ],
+    "comment": "Notification outbox (Teams / email adapters; SIMULATED when not configured).",
+    "row_count": 2
+   },
+   {
+    "name": "role_audit",
+    "columns": [
+     {
+      "name": "audit_id",
+      "type": "bigint",
+      "nullable": false
+     },
+     {
+      "name": "at",
+      "type": "timestamp with time zone",
+      "nullable": false
+     },
+     {
+      "name": "actor",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "action",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "email",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "role",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "reason",
+      "type": "text",
+      "nullable": true
+     }
+    ],
+    "primary_key": [
+     "audit_id"
+    ],
+    "comment": "Every grant / revoke / bootstrap with actor and reason.",
+    "row_count": 1
+   },
+   {
+    "name": "role_grants",
+    "columns": [
+     {
+      "name": "email",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "role",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "granted_by",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "granted_at",
+      "type": "timestamp with time zone",
+      "nullable": false
+     },
+     {
+      "name": "reason",
+      "type": "text",
+      "nullable": true
+     }
+    ],
+    "primary_key": [
+     "email",
+     "role"
+    ],
+    "comment": "In-app role grants (viewer / engineer / steward / admin); the deployer is the bootstrap admin.",
+    "row_count": 1
+   },
+   {
+    "name": "schema_migrations",
+    "columns": [
+     {
+      "name": "version",
+      "type": "integer",
+      "nullable": false
+     },
+     {
+      "name": "applied_at",
+      "type": "timestamp with time zone",
+      "nullable": false
+     }
+    ],
+    "primary_key": [
+     "version"
+    ],
+    "comment": "Applied migration versions.",
+    "row_count": 1
+   },
+   {
+    "name": "ticket_history",
+    "columns": [
+     {
+      "name": "history_id",
+      "type": "bigint",
+      "nullable": false
+     },
+     {
+      "name": "ticket_id",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "at",
+      "type": "timestamp with time zone",
+      "nullable": false
+     },
+     {
+      "name": "actor",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "acting_role",
+      "type": "text",
+      "nullable": true
+     },
+     {
+      "name": "action",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "from_status",
+      "type": "text",
+      "nullable": true
+     },
+     {
+      "name": "to_status",
+      "type": "text",
+      "nullable": true
+     },
+     {
+      "name": "changes",
+      "type": "jsonb",
+      "nullable": false
+     },
+     {
+      "name": "reason",
+      "type": "text",
+      "nullable": true
+     }
+    ],
+    "primary_key": [
+     "history_id"
+    ],
+    "comment": "Every ticket change: actor, role, action, from / to status, field changes and reason.",
+    "row_count": 14
+   },
+   {
+    "name": "tickets",
+    "columns": [
+     {
+      "name": "ticket_id",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "title",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "description",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "project_id",
+      "type": "text",
+      "nullable": true
+     },
+     {
+      "name": "table_name",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "column_names",
+      "type": "ARRAY",
+      "nullable": false
+     },
+     {
+      "name": "category",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "ai_severity",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "ai_root_cause",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "severity",
+      "type": "text",
+      "nullable": true
+     },
+     {
+      "name": "root_cause",
+      "type": "text",
+      "nullable": true
+     },
+     {
+      "name": "triage_decision",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "triage_reason",
+      "type": "text",
+      "nullable": true
+     },
+     {
+      "name": "status",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "assignee",
+      "type": "text",
+      "nullable": true
+     },
+     {
+      "name": "created_by",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "nullable": false
+     },
+     {
+      "name": "source_kind",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "source_run_id",
+      "type": "text",
+      "nullable": true
+     },
+     {
+      "name": "source_ref",
+      "type": "text",
+      "nullable": true
+     },
+     {
+      "name": "fingerprint",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "evidence",
+      "type": "jsonb",
+      "nullable": false
+     },
+     {
+      "name": "related_check_ids",
+      "type": "ARRAY",
+      "nullable": false
+     },
+     {
+      "name": "mapping_id",
+      "type": "text",
+      "nullable": true
+     },
+     {
+      "name": "confirmation_token_id",
+      "type": "text",
+      "nullable": true
+     },
+     {
+      "name": "idempotency_key",
+      "type": "text",
+      "nullable": true
+     },
+     {
+      "name": "version",
+      "type": "integer",
+      "nullable": false
+     },
+     {
+      "name": "resolution_note",
+      "type": "text",
+      "nullable": true
+     },
+     {
+      "name": "due_at",
+      "type": "timestamp with time zone",
+      "nullable": true
+     }
+    ],
+    "primary_key": [
+     "ticket_id"
+    ],
+    "comment": "Discrepancy tickets confirmed from grounded agent findings or failed checks; governed status workflow.",
+    "row_count": 3
+   },
+   {
+    "name": "validation_runs",
+    "columns": [
+     {
+      "name": "validation_run_id",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "mapping_id",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "legacy_table",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "uc_table",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "origin",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "agent_run_id",
+      "type": "uuid",
+      "nullable": true
+     },
+     {
+      "name": "actor",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "nullable": false
+     },
+     {
+      "name": "status",
+      "type": "text",
+      "nullable": false
+     },
+     {
+      "name": "checks_total",
+      "type": "integer",
+      "nullable": false
+     },
+     {
+      "name": "checks_passed",
+      "type": "integer",
+      "nullable": false
+     },
+     {
+      "name": "checks_failed",
+      "type": "integer",
+      "nullable": false
+     },
+     {
+      "name": "checks_error",
+      "type": "integer",
+      "nullable": false
+     },
+     {
+      "name": "duration_ms",
+      "type": "integer",
+      "nullable": true
+     },
+     {
+      "name": "checks",
+      "type": "jsonb",
+      "nullable": false
+     }
+    ],
+    "primary_key": [
+     "validation_run_id"
+    ],
+    "comment": "Validation suite executions (UI, agent or ticket verification) with every check's SQL, status and metrics.",
+    "row_count": 2
+   }
+  ]
+ },
+ "domains": [
+  {
+   "id": "o2c",
+   "name": "Order-to-Cash",
+   "summary": "Customers, sales orders and returns: SAP KNA1 / VBAK / VBAP to the customer dimension and sales order fact.",
+   "tables": [
+    "bronze.bronze_sap_kna1",
+    "bronze.bronze_sap_vbak",
+    "bronze.bronze_sap_vbap",
+    "silver.silver_customer",
+    "silver.silver_sales_order_line",
+    "gold.gold_customer_dim",
+    "gold.gold_sales_order_fact",
+    "legacy.legacy_w_customer_d",
+    "legacy.legacy_w_sales_order_f",
+    "legacy.legacy_w_sales_order_err"
+   ]
+  },
+  {
+   "id": "inv",
+   "name": "Inventory & Supply",
+   "summary": "Batch stock and material master to daily on-hand by plant / material / storage location.",
+   "tables": [
+    "bronze.bronze_sap_mara",
+    "bronze.bronze_sap_mchb",
+    "silver.silver_batch_stock",
+    "gold.gold_inventory_daily",
+    "legacy.legacy_w_inventory_daily_f"
+   ]
+  },
+  {
+   "id": "fgl",
+   "name": "Finance General Ledger",
+   "summary": "Accounting lines and exchange rates to monthly GL balances in local currency and USD.",
+   "tables": [
+    "bronze.bronze_sap_bseg",
+    "bronze.bronze_fx_rates",
+    "silver.silver_gl_line",
+    "gold.gold_gl_balance",
+    "legacy.legacy_w_gl_balance_f"
+   ]
+  },
+  {
+   "id": "estate",
+   "name": "Estate catalog & lineage",
+   "summary": "What the agent reasons over: projects, artifacts, consumers, mappings and the lineage snapshot.",
+   "tables": [
+    "catalog.catalog_projects",
+    "catalog.catalog_artifacts",
+    "catalog.catalog_assets",
+    "catalog.catalog_asset_dependencies",
+    "catalog.catalog_table_mapping",
+    "catalog.catalog_column_mapping",
+    "lineage.uc_table_lineage",
+    "lineage.uc_column_lineage"
+   ]
+  },
+  {
+   "id": "agent_ops",
+   "name": "Agent runs & validation",
+   "summary": "Durable agent runs with their step trace, validation runs and cached explanations (Lakebase).",
+   "tables": [
+    "stryker_uc07_pipeline_agent.agent_runs",
+    "stryker_uc07_pipeline_agent.validation_runs",
+    "stryker_uc07_pipeline_agent.artifact_explanations"
+   ]
+  },
+  {
+   "id": "tickets",
+   "name": "Discrepancy tickets",
+   "summary": "Confirmed discrepancy tickets, their governed workflow history and the notification outbox (Lakebase).",
+   "tables": [
+    "stryker_uc07_pipeline_agent.tickets",
+    "stryker_uc07_pipeline_agent.ticket_history",
+    "stryker_uc07_pipeline_agent.outbox"
+   ]
+  },
+  {
+   "id": "access",
+   "name": "Access & audit",
+   "summary": "In-app role grants and their audit trail (Lakebase).",
+   "tables": [
+    "stryker_uc07_pipeline_agent.role_grants",
+    "stryker_uc07_pipeline_agent.role_audit",
+    "stryker_uc07_pipeline_agent.schema_migrations"
+   ]
+  }
+ ],
+ "relationships": [
+  {
+   "id": "rel-1",
+   "from": "bronze.bronze_sap_vbap.vbeln",
+   "to": "bronze.bronze_sap_vbak.vbeln",
+   "label": "order header",
+   "kind": "logical"
+  },
+  {
+   "id": "rel-2",
+   "from": "bronze.bronze_sap_vbak.kunnr",
+   "to": "bronze.bronze_sap_kna1.kunnr",
+   "label": "sold-to",
+   "kind": "logical"
+  },
+  {
+   "id": "rel-3",
+   "from": "bronze.bronze_sap_vbap.matnr",
+   "to": "bronze.bronze_sap_mara.matnr",
+   "label": "material",
+   "kind": "logical"
+  },
+  {
+   "id": "rel-4",
+   "from": "bronze.bronze_sap_mchb.matnr",
+   "to": "bronze.bronze_sap_mara.matnr",
+   "label": "material",
+   "kind": "logical"
+  },
+  {
+   "id": "rel-5",
+   "from": "silver.silver_sales_order_line.customer_number",
+   "to": "silver.silver_customer.customer_number",
+   "label": "customer",
+   "kind": "logical"
+  },
+  {
+   "id": "rel-6",
+   "from": "gold.gold_sales_order_fact.customer_key",
+   "to": "gold.gold_customer_dim.customer_key",
+   "label": "customer key",
+   "kind": "logical"
+  },
+  {
+   "id": "rel-7",
+   "from": "gold.gold_sales_order_fact.(order_number,line_number)",
+   "to": "silver.silver_sales_order_line.(order_number,line_number)",
+   "label": "order line",
+   "kind": "logical"
+  },
+  {
+   "id": "rel-8",
+   "from": "gold.gold_inventory_daily.material_number",
+   "to": "bronze.bronze_sap_mara.matnr",
+   "label": "material",
+   "kind": "logical"
+  },
+  {
+   "id": "rel-9",
+   "from": "legacy.legacy_w_sales_order_f.CUSTOMER_WID",
+   "to": "legacy.legacy_w_customer_d.CUSTOMER_WID",
+   "label": "legacy customer WID",
+   "kind": "logical"
+  },
+  {
+   "id": "rel-10",
+   "from": "catalog.catalog_artifacts.project_id",
+   "to": "catalog.catalog_projects.project_id",
+   "label": "project",
+   "kind": "logical"
+  },
+  {
+   "id": "rel-11",
+   "from": "catalog.catalog_assets.project_id",
+   "to": "catalog.catalog_projects.project_id",
+   "label": "project",
+   "kind": "logical"
+  },
+  {
+   "id": "rel-12",
+   "from": "catalog.catalog_asset_dependencies.asset_id",
+   "to": "catalog.catalog_assets.asset_id",
+   "label": "asset",
+   "kind": "logical"
+  },
+  {
+   "id": "rel-13",
+   "from": "catalog.catalog_table_mapping.project_id",
+   "to": "catalog.catalog_projects.project_id",
+   "label": "project",
+   "kind": "logical"
+  },
+  {
+   "id": "rel-14",
+   "from": "catalog.catalog_table_mapping.legacy_artifact_id",
+   "to": "catalog.catalog_artifacts.artifact_id",
+   "label": "legacy artifact",
+   "kind": "logical"
+  },
+  {
+   "id": "rel-15",
+   "from": "catalog.catalog_table_mapping.migrated_by",
+   "to": "catalog.catalog_assets.asset_id",
+   "label": "migrated by",
+   "kind": "logical"
+  },
+  {
+   "id": "rel-16",
+   "from": "catalog.catalog_column_mapping.mapping_id",
+   "to": "catalog.catalog_table_mapping.mapping_id",
+   "label": "table mapping",
+   "kind": "logical"
+  },
+  {
+   "id": "rel-17",
+   "from": "stryker_uc07_pipeline_agent.ticket_history.ticket_id",
+   "to": "stryker_uc07_pipeline_agent.tickets.ticket_id",
+   "label": "ticket",
+   "kind": "logical"
+  },
+  {
+   "id": "rel-18",
+   "from": "stryker_uc07_pipeline_agent.outbox.ticket_id",
+   "to": "stryker_uc07_pipeline_agent.tickets.ticket_id",
+   "label": "ticket",
+   "kind": "logical"
+  },
+  {
+   "id": "rel-19",
+   "from": "stryker_uc07_pipeline_agent.tickets.source_run_id",
+   "to": "stryker_uc07_pipeline_agent.agent_runs.run_id",
+   "label": "agent run (agent findings)",
+   "kind": "logical"
+  },
+  {
+   "id": "rel-20",
+   "from": "stryker_uc07_pipeline_agent.validation_runs.agent_run_id",
+   "to": "stryker_uc07_pipeline_agent.agent_runs.run_id",
+   "label": "agent run",
+   "kind": "logical"
+  },
+  {
+   "id": "rel-21",
+   "from": "stryker_uc07_pipeline_agent.tickets.mapping_id",
+   "to": "catalog.catalog_table_mapping.mapping_id",
+   "label": "table mapping",
+   "kind": "logical"
+  }
+ ],
+ "architecture": {
+  "title": "Pipeline agent: Informatica-to-Databricks migration estate",
+  "boundary": "Databricks",
+  "nodes": [
+   {
+    "id": "sap",
+    "label": "SAP ECC",
+    "vendor": "system of record",
+    "kind": "external",
+    "zone": "outside",
+    "mono": "SA",
+    "summary": "Customer master, sales documents, batch stock and accounting documents. Referenced, never copied back.",
+    "targets": [
+     "bronze.bronze_fx_rates",
+     "bronze.bronze_sap_bseg",
+     "bronze.bronze_sap_kna1",
+     "bronze.bronze_sap_mara",
+     "bronze.bronze_sap_mchb",
+     "bronze.bronze_sap_vbak",
+     "bronze.bronze_sap_vbap"
+    ],
+    "facts": [
+     {
+      "label": "Tables",
+      "value": "KNA1 VBAK VBAP MARA MCHB BKPF/BSEG TCURR"
+     }
+    ]
+   },
+   {
+    "id": "infa",
+    "label": "Informatica PowerCenter",
+    "vendor": "legacy ETL (read-only export)",
+    "kind": "external",
+    "zone": "outside",
+    "mono": "IN",
+    "summary": "Repository REP_STRYKER_PROD exported as XML, plus Oracle procedures and batch scripts, into the UC volume.",
+    "targets": [
+     "catalog.catalog_artifacts"
+    ]
+   },
+   {
+    "id": "oracle",
+    "label": "Oracle DW",
+    "vendor": "legacy targets",
+    "kind": "external",
+    "zone": "outside",
+    "mono": "OR",
+    "summary": "O2C_DW / INV_DW / FIN_DW targets, snapshot-exported once for parallel-run validation (read-only link, no write-back).",
+    "targets": [
+     "legacy.legacy_w_customer_d",
+     "legacy.legacy_w_gl_balance_f",
+     "legacy.legacy_w_inventory_daily_f",
+     "legacy.legacy_w_sales_order_err",
+     "legacy.legacy_w_sales_order_f"
+    ]
+   },
+   {
+    "id": "volume",
+    "label": "UC volumes",
+    "vendor": "legacy_artifacts \u00b7 migrated_code",
+    "kind": "service",
+    "zone": "inside",
+    "col": 1,
+    "row": 0,
+    "products": [
+     "unity-catalog"
+    ],
+    "summary": "Informatica XML, SQL and scripts the agent parses; the migrated Databricks SQL."
+   },
+   {
+    "id": "bronze",
+    "label": "Bronze",
+    "kind": "layer",
+    "zone": "inside",
+    "col": 1,
+    "row": 1,
+    "lane": "bronze",
+    "products": [
+     "unity-catalog",
+     "delta-lake"
+    ]
+   },
+   {
+    "id": "silver",
+    "label": "Silver",
+    "kind": "layer",
+    "zone": "inside",
+    "col": 2,
+    "row": 1,
+    "lane": "silver",
+    "products": [
+     "unity-catalog",
+     "delta-lake"
+    ]
+   },
+   {
+    "id": "gold",
+    "label": "Gold",
+    "kind": "layer",
+    "zone": "inside",
+    "col": 3,
+    "row": 1,
+    "lane": "gold",
+    "products": [
+     "unity-catalog",
+     "delta-lake"
+    ]
+   },
+   {
+    "id": "legacy",
+    "label": "Legacy snapshot",
+    "kind": "layer",
+    "zone": "inside",
+    "col": 3,
+    "row": 2,
+    "lane": "legacy",
+    "products": [
+     "unity-catalog"
+    ]
+   },
+   {
+    "id": "catalog",
+    "label": "Estate catalog",
+    "kind": "layer",
+    "zone": "inside",
+    "col": 2,
+    "row": 0,
+    "lane": "catalog",
+    "products": [
+     "unity-catalog"
+    ]
+   },
+   {
+    "id": "lineage",
+    "label": "UC lineage",
+    "vendor": "system.access + snapshot",
+    "kind": "service",
+    "zone": "inside",
+    "col": 2,
+    "row": 2,
+    "lane": "lineage",
+    "products": [
+     "unity-catalog"
+    ]
+   },
+   {
+    "id": "lakebase",
+    "label": "Lakebase",
+    "vendor": "stryker_uc07_pipeline_agent",
+    "kind": "store",
+    "zone": "inside",
+    "col": 4,
+    "row": 2,
+    "lane": "lakebase",
+    "products": [
+     "lakebase"
+    ],
+    "summary": "Agent runs + steps, validation runs, tickets, history, outbox, roles."
+   },
+   {
+    "id": "agent",
+    "label": "Pipeline agent app",
+    "vendor": "FastAPI + React",
+    "kind": "service",
+    "zone": "inside",
+    "col": 4,
+    "row": 1,
+    "products": [
+     "databricks-apps"
+    ],
+    "summary": "Read-only tools, grounded answers, confirm-before-write tickets."
+   },
+   {
+    "id": "llm",
+    "label": "Model Serving",
+    "vendor": "databricks-claude-sonnet-5",
+    "kind": "service",
+    "zone": "inside",
+    "col": 4,
+    "row": 0,
+    "products": [
+     "databricks"
+    ],
+    "summary": "Claude tool-calling loop; explanations of legacy logic."
+   }
+  ],
+  "edges": [
+   {
+    "from": "sap",
+    "to": "bronze",
+    "label": "CDC ingest",
+    "kind": "flow"
+   },
+   {
+    "from": "infa",
+    "to": "volume",
+    "label": "XML / SQL / script export",
+    "kind": "flow"
+   },
+   {
+    "from": "oracle",
+    "to": "legacy",
+    "label": "snapshot export (read-only)",
+    "kind": "flow"
+   },
+   {
+    "from": "bronze",
+    "to": "silver",
+    "label": "migrated SQL",
+    "kind": "flow"
+   },
+   {
+    "from": "silver",
+    "to": "gold",
+    "label": "migrated SQL",
+    "kind": "flow"
+   },
+   {
+    "from": "gold",
+    "to": "lineage",
+    "label": "lineage events",
+    "kind": "flow"
+   },
+   {
+    "from": "volume",
+    "to": "agent",
+    "label": "parse",
+    "kind": "flow"
+   },
+   {
+    "from": "catalog",
+    "to": "agent",
+    "label": "consumers + mappings",
+    "kind": "flow"
+   },
+   {
+    "from": "gold",
+    "to": "agent",
+    "label": "validation SQL (read-only)",
+    "kind": "flow"
+   },
+   {
+    "from": "legacy",
+    "to": "agent",
+    "label": "compare",
+    "kind": "flow"
+   },
+   {
+    "from": "agent",
+    "to": "llm",
+    "label": "tool calls",
+    "kind": "flow"
+   },
+   {
+    "from": "agent",
+    "to": "lakebase",
+    "label": "runs \u00b7 tickets",
+    "kind": "publish"
+   }
+  ]
+ },
+ "sources": {
+  "unity_catalog": "warehouse",
+  "lakebase": "lakebase"
+ }
+}
