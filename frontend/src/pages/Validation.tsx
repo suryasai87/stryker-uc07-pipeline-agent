@@ -74,7 +74,12 @@ export default function Validation() {
     try { const r = await apiGet<Envelope<ValidationRun>>(`/validation/runs/${id}`); if (r?.data) setResult(r.data); } catch (e) { setErr(String(e)); }
   };
   const shown = result;
-  const latest = (history.data ?? [])[0];
+  const latest = (history.data ?? []).find((h) => h.origin !== "ticket_verify");
+  const [autoOpened, setAutoOpened] = useState<string | null>(null);
+  useEffect(() => {      // show the latest full run of the mapping by default (the generated suite is one click away)
+    if (latest && !result && autoOpened !== mappingId) { setAutoOpened(mappingId); openRun(latest.validation_run_id); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [latest?.validation_run_id, mappingId]);
   return (
     <div className="space-y-4">
       <PageHeader title="Validation runs" icon={<ListChecks size={18} />} eyebrow="Capability 5 · automated validation"

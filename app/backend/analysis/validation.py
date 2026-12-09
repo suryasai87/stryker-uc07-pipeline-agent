@@ -58,9 +58,11 @@ def suite(mapping_id: str) -> dict:
 
     add("row_count", "Row count legacy vs migrated", "count",
         f"SELECT (SELECT COUNT(*) FROM {L}) AS legacy_rows, (SELECT COUNT(*) FROM {M}) AS migrated_rows", "high")
-    add("key_unique_migrated", f"Natural key ({mk}) is unique in {m['uc_table']}", "uniqueness",
+    plain_m = ", ".join(k["uc_column"] for k in keys)
+    plain_l = ", ".join(k["legacy_column"] for k in keys)
+    add("key_unique_migrated", f"Natural key ({plain_m}) is unique in {m['uc_table']}", "uniqueness",
         f"SELECT COUNT(*) AS rows, COUNT(DISTINCT {mk}) AS distinct_keys FROM {M}", "high")
-    add("key_unique_legacy", f"Natural key ({lk}) is unique in {m['legacy_table']}", "uniqueness",
+    add("key_unique_legacy", f"Natural key ({plain_l}) is unique in {m['legacy_table']}", "uniqueness",
         f"SELECT COUNT(*) AS rows, COUNT(DISTINCT {lk}) AS distinct_keys FROM {L}", "medium")
     sel_l = ", ".join(f"{_q(k['legacy_column'])} AS k{i}" for i, k in enumerate(keys))
     sel_m = ", ".join(f"{_q(k['uc_column'])} AS k{i}" for i, k in enumerate(keys))

@@ -7,7 +7,7 @@
    "ok": true,
    "error": null,
    "source": "lakebase",
-   "seconds": 5.0
+   "seconds": 4.8
   },
   {
    "page": "agent-console",
@@ -15,7 +15,7 @@
    "ok": true,
    "error": null,
    "source": "lakebase",
-   "seconds": 5.9
+   "seconds": 4.1
   },
   {
    "page": "legacy-logic",
@@ -23,7 +23,7 @@
    "ok": true,
    "error": null,
    "source": "warehouse",
-   "seconds": 5.7
+   "seconds": 4.0
   },
   {
    "page": "lineage",
@@ -31,7 +31,7 @@
    "ok": true,
    "error": null,
    "source": "warehouse",
-   "seconds": 5.1
+   "seconds": 4.7
   },
   {
    "page": "key-validation",
@@ -39,7 +39,7 @@
    "ok": true,
    "error": null,
    "source": "warehouse",
-   "seconds": 6.3
+   "seconds": 7.5
   },
   {
    "page": "impact-analysis",
@@ -47,7 +47,7 @@
    "ok": true,
    "error": null,
    "source": "warehouse",
-   "seconds": 4.2
+   "seconds": 5.0
   },
   {
    "page": "validation-runs",
@@ -55,7 +55,7 @@
    "ok": true,
    "error": null,
    "source": "lakebase",
-   "seconds": 4.0
+   "seconds": 5.3
   },
   {
    "page": "tickets",
@@ -63,7 +63,7 @@
    "ok": true,
    "error": null,
    "source": "lakebase",
-   "seconds": 4.0
+   "seconds": 5.0
   },
   {
    "page": "data-model",
@@ -71,7 +71,7 @@
    "ok": true,
    "error": null,
    "source": "warehouse",
-   "seconds": 4.0
+   "seconds": 4.5
   },
   {
    "page": "admin",
@@ -79,19 +79,19 @@
    "ok": true,
    "error": null,
    "source": "lakebase",
-   "seconds": 3.7
+   "seconds": 3.9
   },
   {
    "page": "agent-run",
-   "path": "/agent/919e8cda-3298-4a3d-bb62-415c6292e35e",
+   "path": "/agent/d7c2f8fb-cc84-4c62-804f-2f883deeccc8",
    "ok": true,
    "error": null,
    "source": "lakebase",
-   "seconds": 4.0
+   "seconds": 4.3
   },
   {
    "page": "ticket-detail",
-   "path": "/tickets/DT-1001",
+   "path": "/tickets/DT-1002",
    "ok": true,
    "error": null,
    "source": "lakebase",
@@ -103,6 +103,14 @@
   },
   {
    "page": "logic-diff",
+   "ok": true
+  },
+  {
+   "page": "view-as",
+   "ok": true
+  },
+  {
+   "page": "explanation",
    "ok": true
   }
  ],

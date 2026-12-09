@@ -142,9 +142,13 @@ def execute(ctx: RunContext, name: str, args: dict) -> dict:
                     "The governed tool is temporarily unavailable. Do not infer or fabricate its data; say what could not be checked.", t0,
                     retryable=False, detail=str(exc)[:300])
     result = redact({"write_performed": False, **result}, ctx.role)
+    content = _cap(result)
+    # every identifier-shaped token literally present in the tool output was, by definition, returned by a tool
+    from backend.agent.grounding import ID_PATTERNS
+    refs = list(refs) + [m.group(0) for pat in ID_PATTERNS for m in pat.finditer(content)]
     for r in refs:
         ctx.grounded.add(_norm(r))
-    return {"content": _cap(result), "display": result, "refs": sorted({_norm(r) for r in refs}), "sql": sql, "ok": True,
+    return {"content": content, "display": result, "refs": sorted({_norm(r) for r in refs}), "sql": sql, "ok": True,
             "duration_ms": int((time.perf_counter() - t0) * 1000)}
 
 

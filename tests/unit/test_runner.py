@@ -129,3 +129,14 @@ def test_every_artifact_type_is_analysable_by_the_tool():
         r = tools.execute(ctx, "analyze_legacy_artifact", {"artifact_id": art["artifact_id"]})
         assert r["ok"], (art["artifact_id"], r["display"])
         assert art["artifact_id"].lower() in r["refs"]
+
+
+def test_ids_inside_tool_output_are_grounded_but_invented_ones_are_not():
+    from backend.agent import grounding, tools
+    ctx = tools.RunContext(run_id="r", actor="a", role="engineer")
+    tools.execute(ctx, "compare_legacy_vs_migrated", {"mapping_id": "TM-O2C-02"})
+    assert "lkp_customer_wid" in ctx.grounded          # a port name quoted in a legacy expression the tool returned
+    ok = {"answer_markdown": "Legacy `IIF(ISNULL(LKP_CUSTOMER_WID), -1, ...)` in `m_O2C_W_SALES_ORDER_F`.", "citations": [], "findings": []}
+    assert grounding.validate(ok, ctx.grounded) == []
+    bad = {"answer_markdown": "Also LKP_MATERIAL_TEXT and NB-ZZZ-09 are wrong.", "citations": [], "findings": []}
+    assert len(grounding.validate(bad, ctx.grounded)) == 2

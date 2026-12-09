@@ -170,9 +170,27 @@ the SP owns the schema) and `cd frontend && npm run dev` (:5187, proxies `/api`)
 
 Results: see section 8.
 
-## 8. Acceptance evidence
+## 8. Acceptance evidence (2026-12-09)
 
-Filled in at the end of the build (see README "Status").
+* `databricks apps get stryker-uc07-pipeline-agent`: app RUNNING, compute ACTIVE, active deployment SUCCEEDED.
+* `/api/startup` on the deployed app: migrations v4 as the SP, `missing_indexes: []`, 0 runs to recover.
+* Playwright smoke on the deployed URL: **16/16 passed, 0 console errors** (10 pages + agent run + ticket detail, the
+  four ER levels, the logic-diff tab, View-as viewer, the business-explanation tab). Every page's source pill is `lakebase`
+  or `warehouse` (never synthetic). Screenshots: `docs/screenshots/*.png`.
+* End-to-end workflow on the deployed app (`tests/e2e_workflow.py`): agent finding -> Save as ticket -> confirm -> `DT-1002`
+  OPEN -> steward approves -> TRIAGED with `ticket_history` rows (created, triage_approve) and a SIMULATED Teams outbox row;
+  failed check `TM-FGL-01:column_diff:balance_usd` (VR-2FE53249) -> `DT-1003`, the replayed confirm returns the same ticket.
+  Earlier: DT-1001 override -> assign -> start -> resolve -> verify refused with 409 (`verify_failed` history, checks still
+  failing) -> reopen. Verified in Lakebase with `scripts/pg.py`.
+* Agent runs on the deployed app (Lakebase, grounded): `919e8cda…` key validation (3 tools), `d7c2f8fb…` impact + lineage +
+  logic diff + validation (4 tools: `get_lineage`, `compare_legacy_vs_migrated`, `analyze_impact`, `run_validation`;
+  grounded, no repair). `d61cada6…` is kept as a real example of the grounding validator rejecting an answer twice
+  (see found-and-fixed).
+* Row counts: 28 UC tables all within 1-100 (bronze 15-66, silver 27-66, gold 24-75, legacy 1-48, catalog 3-52,
+  uc_table_lineage 15, uc_column_lineage 99); 9 Lakebase tables all within 1-100, all owned by the app SP
+  (`fbbe3eae-…`).
+* Offline tests: **pytest 78 passed**, **vitest 10 passed**. `grep -rn "TODO|FIXME|mock"` over app code: no matches.
+* Jobs: `-lineage-sync` and `-estate-build` (build_estate -> snapshot_lineage) both ran SUCCESS.
 
 ## 9. Found and fixed
 
@@ -191,6 +209,9 @@ Filled in at the end of the build (see README "Status").
 | Local run set `DATABRICKS_APP_PORT`, so the app thought it ran on Apps and ignored the local user | Apps detection uses `DATABRICKS_APP_NAME` only |
 | Local migrations cannot alter SP-owned objects (expected) | `UC07_SKIP_MIGRATIONS=1` locally; the SP owns the schema |
 | DDL fallback parser split columns on newlines only | split on top-level commas |
+| The grounding validator rejected `LKP_CUSTOMER_WID` (a port name quoted inside a legacy expression the tool returned) twice, failing a deployed run | every identifier-shaped token literally present in a tool result is added to the run's grounded set; invented ids are still rejected (test) |
+| `estate-build` job failed: serverless Python tasks have no `__file__` | the bundle passes `--root ${workspace.file_path}` |
+| Validation page showed the 1-check ticket-verification run as "last run" | latest full run (UI / agent) is shown and opened by default |
 
 ## 10. Known limitations / simulated
 
